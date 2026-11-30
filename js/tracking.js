@@ -1,6 +1,9 @@
 /* ============================================
-   GOOGLE ADS + COOKIE CONSENT (Consent Mode v2)
-   - Loads gtag with everything denied by default
+   GOOGLE TAG (AW-18226675274) + COOKIE CONSENT
+   Consent Mode v2
+   - Same Google tag as the official snippet (gtm.js?id=AW-…)
+   - Loaded from this external file so the CSP can stay strict
+     (no inline scripts)
    - Shows a small consent banner until a choice is stored
    - Handles [data-gtag-conversion] links (old inline onclick)
    ============================================ */
@@ -40,18 +43,18 @@
     };
   }
 
-  window.gtag("js", new Date());
+  /* Consent defaults must be set before the Google tag processes events. */
   window.gtag("consent", "default", consentPayload("denied"));
   if (granted()) {
     window.gtag("consent", "update", consentPayload("granted"));
   }
-  window.gtag("config", ADS_ID);
+  window.gtag("js", new Date());
 
-  /* Load Google's script once */
+  /* Load the Google tag once (official Google tag snippet, external file). */
   if (!document.querySelector('script[data-mlb-gtag]')) {
     var script = document.createElement("script");
     script.async = true;
-    script.src = "https://www.googletagmanager.com/gtag/js?id=" + ADS_ID;
+    script.src = "https://www.googletagmanager.com/gtm.js?id=" + ADS_ID;
     script.setAttribute("data-mlb-gtag", "1");
     document.head.appendChild(script);
   }
