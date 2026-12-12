@@ -110,6 +110,33 @@
 
   var PROMO_ICON_HTML = '<span class="promo-icon" aria-hidden="true">' + CALENDAR_SVG + "</span>";
 
+  var PROMO_COPY = {
+    "index.html": {
+      title: "Holiday parties, indoors",
+      sub: "Inflatables, silent disco and photo booths, set up inside.",
+      cta: "Plan my holiday party",
+      href: "inflatables.html",
+    },
+    "inflatables.html": {
+      title: "Holiday parties, indoors",
+      sub: "Bounce houses and combos, set up inside.",
+      cta: "Call now",
+      href: "tel:2674053125",
+    },
+    "silent-disco.html": {
+      title: "Silent disco, indoors",
+      sub: "Dance floor and wireless headsets, set up inside.",
+      cta: "See packages",
+      href: "#catalog-root",
+    },
+    "add-ons.html": {
+      title: "Complete your party",
+      sub: "Tents, tables, chairs and extras, delivered and set up.",
+      cta: "Shop add-ons",
+      href: "#catalog-root",
+    },
+  };
+
   function pageName() {
     var parts = window.location.pathname.split("/");
     return (parts[parts.length - 1] || "").toLowerCase();
@@ -119,9 +146,10 @@
     return document.body.hasAttribute("data-noel-sober") || SOBER_PAGES.indexOf(pageName()) !== -1;
   }
 
-  function isHomePage() {
+  function promoCopyForPage() {
     var name = pageName();
-    return name === "" || name === "index.html" || name === "noel.html";
+    if (name === "" || name === "noel.html") name = "index.html";
+    return PROMO_COPY[name] || null;
   }
 
   function addBodyClass() {
@@ -247,10 +275,11 @@
     });
   }
 
-  function decorateHomePromo() {
-    if (!isHomePage()) return;
+  function decoratePromo() {
+    var copy = promoCopyForPage();
+    if (!copy) return;
 
-    var banner = document.querySelector('.promo-banner[data-banner="home"]');
+    var banner = document.querySelector(".promo-banner[data-banner]");
     if (!banner) return;
 
     var title = banner.querySelector(".promo-title");
@@ -265,26 +294,26 @@
       text.textContent = "";
       text.style.display = "none";
     }
-    title.textContent = "Holiday parties, indoors";
-    if (sub) sub.textContent = "Inflatables, silent disco and photo booths, set up inside.";
+    title.textContent = copy.title;
+    if (sub) sub.textContent = copy.sub;
     if (button) {
-      button.textContent = "Plan my holiday party";
-      button.href = "inflatables.html";
+      button.textContent = copy.cta;
+      button.href = copy.href;
     }
 
     banner.dataset.noelApplied = "1";
   }
 
-  function watchHomePromo() {
-    if (!isHomePage()) return;
+  function watchPromo() {
+    if (!promoCopyForPage()) return;
 
-    var banner = document.querySelector('.promo-banner[data-banner="home"]');
+    var banner = document.querySelector(".promo-banner[data-banner]");
     if (!banner) return;
 
-    decorateHomePromo();
+    decoratePromo();
 
     var observer = new MutationObserver(function () {
-      decorateHomePromo();
+      decoratePromo();
       if (banner.dataset.noelApplied === "1") observer.disconnect();
     });
 
@@ -325,7 +354,7 @@
     addPromoIcons();
     addFooterNote();
     addFooterButton();
-    watchHomePromo();
+    watchPromo();
   }
 
   if (document.readyState === "loading") {
