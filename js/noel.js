@@ -64,6 +64,13 @@
       '<circle cx="17" cy="17" r="2"></circle>' +
     "</svg>";
 
+  var INDOOR_SVG =
+    '<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="m3 11 9-8 9 8"></path>' +
+      '<path d="M5 10v10h14V10"></path>' +
+      '<path d="M10 20v-5h4v5"></path>' +
+    "</svg>";
+
   var SPRIG_SVG =
     '<svg class="holiday-sprig" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M32 58V14"></path>' +
@@ -91,13 +98,14 @@
     "</svg>";
 
   var FEATURES_HTML =
+    '<div class="feature-badge">' + INDOOR_SVG + "<span>Indoor setups</span></div>" +
     '<div class="feature-badge">' + CHECK_SVG + "<span>Certified</span></div>" +
     '<div class="feature-badge">' + VAN_SVG + "<span>Delivery &amp; setup</span></div>";
 
   var CTA_HTML =
     SPRIG_SVG +
-    "<strong>December weekends are booking now.</strong>" +
-    "<p>Reserve your inflatable, silent disco or photo booth setup for family parties, teen nights and holiday gatherings.</p>" +
+    "<strong>Your room is the venue.</strong>" +
+    "<p>Tell us the space and we'll match the right setup: basement, gym, hall or office. We check door width, ceiling height and floor before the date.</p>" +
     '<a href="inflatables.html" class="btn holiday-btn">Plan my holiday party' + ARROW_SVG + "</a>";
 
   var PROMO_ICON_HTML = '<span class="promo-icon" aria-hidden="true">' + CALENDAR_SVG + "</span>";
@@ -204,6 +212,20 @@
     var heroContent = document.querySelector(".hero-content");
     if (!heroContent) return;
 
+    var h1 = heroContent.querySelector("h1");
+    if (h1) h1.textContent = "Holiday parties, indoors.";
+
+    var subtitle = heroContent.querySelector(".hero-subtitle");
+    if (subtitle) {
+      subtitle.textContent = "Rain, snow or a frozen yard? We bring the bounce house, silent disco or photo booth inside your home, school, church or office, and set it up across the Main Line.";
+    }
+
+    document.title = "Holiday Party Rentals, Indoors | Main Line Bounce";
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) {
+      meta.setAttribute("content", "Indoor holiday party rentals on the Main Line: bounce houses, silent disco and photo booths, delivered and set up inside.");
+    }
+
     var features = heroContent.querySelector(".hero-features");
     if (features && !features.querySelector(".feature-icon")) {
       features.innerHTML = FEATURES_HTML;
@@ -243,10 +265,10 @@
       text.textContent = "";
       text.style.display = "none";
     }
-    title.textContent = "Book your holiday party for December weekends";
-    if (sub) sub.textContent = "Inflatables, silent disco, photo booths and add-ons, delivered and set up.";
+    title.textContent = "Holiday parties, indoors";
+    if (sub) sub.textContent = "Inflatables, silent disco and photo booths, set up inside.";
     if (button) {
-      button.textContent = "Plan my party";
+      button.textContent = "Plan my holiday party";
       button.href = "inflatables.html";
     }
 
@@ -277,7 +299,7 @@
     note.className = "holiday-footer-note";
     var message = isSober()
       ? "Happy holidays from the Main Line Bounce family."
-      : "Happy holidays from the Main Line Bounce family. Book early for December weekends.";
+      : "Happy holidays from the Main Line Bounce family. Indoor setups available all winter.";
     note.innerHTML = SNOWFLAKE_SVG + "<span>" + message + "</span>";
     brand.appendChild(note);
   }
