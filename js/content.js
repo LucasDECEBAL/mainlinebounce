@@ -402,7 +402,6 @@ function silentDiscoCardHTML(variants) {
     .map(function (p) { return Number(p.price); })
     .filter(function (n) { return Number.isFinite(n) && n > 0; });
   const fromPrice = prices.length ? Math.min.apply(null, prices) : null;
-  const first = usable[0];
   const quantities = usable
     .map(function (p) {
       const match = String(p.name || "").match(/(\d+)\s*headsets?/i);
@@ -424,7 +423,7 @@ function silentDiscoCardHTML(variants) {
         '<p class="product-short">Dance floor included. Choose ' + esc(options) + ".</p>" +
         '<span class="price-tag">' + (fromPrice !== null ? "From " + money(fromPrice) : "Call for price") + "</span>" +
         (available.length
-          ? '<a href="product.html?id=' + encodeURIComponent(first.id) + '" class="btn btn-pink btn-sm">Choose package</a>'
+          ? '<a href="product.html?group=silent-disco" class="btn btn-pink btn-sm">Choose package</a>'
           : '<button class="btn btn-outline btn-sm" disabled>Unavailable</button>') +
       "</div>" +
     "</article>"
@@ -1385,7 +1384,33 @@ document.addEventListener("DOMContentLoaded", async function () {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
     const packageId = params.get("package");
+    const group = params.get("group");
     const packages = content.packages || [];
+
+    /* La carte groupée Silent Disco garde sa page de choix dédiée.
+       Les articles individuels, eux, ouvrent leur propre fiche produit. */
+    if (group === "silent-disco") {
+      const groupLink = PAGE_LINKS["silent-disco"];
+      const variants = content.products
+        .filter(isSilentDiscoVariant)
+        .slice()
+        .sort(function (a, b) {
+          return (Number(a.position) || 0) - (Number(b.position) || 0) ||
+            String(a.name || "").localeCompare(String(b.name || ""));
+        });
+
+      if (variants.length) {
+        document.querySelectorAll(".main-nav a.active").forEach(function (link) {
+          link.classList.remove("active");
+        });
+        const activeLink = document.querySelector('.main-nav a[href="' + groupLink.href + '"]');
+        if (activeLink) activeLink.classList.add("active");
+        document.title = "Silent Disco – Main Line Bounce";
+        renderSilentDiscoPage(productRoot, variants, id);
+        return;
+      }
+    }
+
     let pkg = packageId
       ? packages.find(function (p) { return p.id === packageId; })
       : null;
@@ -1426,20 +1451,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         const activeLink = document.querySelector('.main-nav a[href="' + pageLink.href + '"]');
         if (activeLink) activeLink.classList.add("active");
 
-        if (isSilentDiscoVariant(product)) {
-          const variants = content.products
-            .filter(isSilentDiscoVariant)
-            .slice()
-            .sort(function (a, b) {
-              return (Number(a.position) || 0) - (Number(b.position) || 0) ||
-                String(a.name || "").localeCompare(String(b.name || ""));
-            });
-          document.title = "Silent Disco – Main Line Bounce";
-          renderSilentDiscoPage(productRoot, variants, product.id);
-        } else {
-          document.title = product.name + " – Main Line Bounce";
-          renderProductPage(productRoot, content, product);
-        }
+        document.title = product.name + " – Main Line Bounce";
+        renderProductPage(productRoot, content, product);
       }
     }
   }
