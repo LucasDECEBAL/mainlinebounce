@@ -536,6 +536,7 @@ function packageCardHTML(pkg, content) {
   } else if (info.price !== null) {
     action = '<button class="btn btn-pink btn-sm" data-add-to-cart data-id="' + esc(pkg.id) +
       '" data-name="' + esc(pkg.name) + '" data-price="' + esc(info.price) +
+      '" data-page="' + esc(pkg.page || "inflatables") +
       '" data-image="' + esc(image) + '">Add to cart</button>';
   } else {
     action = '<a href="tel:2674053125" class="btn btn-pink btn-sm">Call for price</a>';
@@ -670,6 +671,10 @@ function bindAddButtons(root) {
     btn.dataset.bound = "1";
     btn.addEventListener("click", function (e) {
       e.preventDefault();
+      if (typeof addToCartFromButton === "function") {
+        addToCartFromButton(btn);
+        return;
+      }
       addToCart({
         id: btn.dataset.id,
         name: btn.dataset.name,
@@ -710,6 +715,7 @@ function productCardHTML(p) {
   } else {
     action = '<button class="btn btn-pink btn-sm" data-add-to-cart data-id="' + esc(p.id) +
       '" data-name="' + esc(p.name) + '" data-price="' + esc(p.price) +
+      '" data-page="' + esc(p.page || "inflatables") +
       '" data-image="' + esc(safeImage(p.image)) + '">Add to cart</button>';
   }
 
@@ -850,7 +856,7 @@ function renderSilentDiscoPage(root, variants, initialId) {
         ' data-id="' + esc(initial.id) +
         '" data-name="' + esc(initial.name) +
         '" data-price="' + esc(initial.price) +
-        '" data-image="' + esc(initialImage) + '">Add to cart</button>' +
+        '" data-page="silent-disco" data-image="' + esc(initialImage) + '">Add to cart</button>' +
       '<a href="tel:2674053125" class="btn btn-outline">Call Now</a>';
 
   root.innerHTML =
@@ -936,7 +942,7 @@ function renderProductPage(root, content, product) {
                 ? '<a href="tel:2674053125" class="btn btn-pink">📞 Call for price</a>'
                 : '<button class="btn btn-pink" data-add-to-cart data-id="' + esc(a.id) +
                   '" data-name="' + esc(a.name) + '" data-price="' + esc(a.price) +
-                  '" data-image="' + esc(safeImage(a.image)) + '">Add to cart</button>';
+                  '" data-page="addons" data-image="' + esc(safeImage(a.image)) + '">Add to cart</button>';
               return (
                 '<article class="equipment-card">' +
                   '<div class="product-image"><img src="' + esc(safeImage(a.image)) + '" alt="' + esc(a.name) + '" loading="lazy" /></div>' +
@@ -961,6 +967,7 @@ function renderProductPage(root, content, product) {
       : '<button class="btn btn-pink" id="detail-add"' +
         ' data-add-to-cart data-id="' + esc(product.id) +
         '" data-name="' + esc(product.name) + '" data-price="' + esc(product.price) +
+        '" data-page="' + esc(product.page || "inflatables") +
         '" data-image="' + esc(safeImage(product.image)) + '">Add to cart</button>' +
         '<a href="tel:2674053125" class="btn btn-outline">Call Now</a>';
 
@@ -1079,6 +1086,7 @@ function renderPackagePage(root, content, pkg, initialId) {
         ' data-id="' + esc(choice.product.id) +
         '" data-name="' + esc(choice.product.name) +
         '" data-price="' + esc(choice.product.price) +
+        '" data-page="' + esc(pkg.page || "inflatables") +
         '" data-image="' + esc(packageDisplayImage(pkg, choice)) + '">Add to cart</button>' +
         '<a href="tel:2674053125" class="btn btn-outline">Call Now</a>';
     }
@@ -1096,6 +1104,7 @@ function renderPackagePage(root, content, pkg, initialId) {
         ' data-id="' + esc(pkg.id + "::" + choice.product.id) +
         '" data-name="' + esc(pkg.name + " - " + choice.product.name) +
         '" data-price="' + esc(info.price) +
+        '" data-page="' + esc(pkg.page || "inflatables") +
         '" data-image="' + esc(packageDisplayImage(pkg, choice)) + '">Add package to cart</button>' +
         '<a href="tel:2674053125" class="btn btn-outline">Call Now</a>';
     }
@@ -1104,6 +1113,7 @@ function renderPackagePage(root, content, pkg, initialId) {
       ' data-id="' + esc(pkg.id) +
       '" data-name="' + esc(pkg.name) +
       '" data-price="' + esc(info.price) +
+      '" data-page="' + esc(pkg.page || "inflatables") +
       '" data-image="' + esc(packageDisplayImage(pkg, null)) + '">Add package to cart</button>' +
       '<a href="tel:2674053125" class="btn btn-outline">Call Now</a>';
   }
