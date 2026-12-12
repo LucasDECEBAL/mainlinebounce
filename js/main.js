@@ -125,29 +125,337 @@ function updateCartBadge() {
 
 /* ---- Feedback visuel "Ajouté ✓" ---- */
 function showAddedFeedback(btn) {
+  if (!btn || btn.dataset.feedback === '1') return;
+
   const original = btn.textContent;
+  btn.dataset.feedback = '1';
+  btn.setAttribute('aria-disabled', 'true');
   btn.textContent = 'Added to cart ✓';
-  btn.disabled = true;
+
   setTimeout(function () {
     btn.textContent = original;
-    btn.disabled = false;
+    btn.removeAttribute('aria-disabled');
+    delete btn.dataset.feedback;
   }, 1500);
+}
+
+/* ---- Ajout au panier depuis un bouton ---- */
+function addToCartFromButton(btn) {
+  if (!btn || btn.dataset.feedback === '1') return;
+
+  const price = parseFloat(btn.dataset.price);
+  addToCart({
+    id:    btn.dataset.id,
+    name:  btn.dataset.name,
+    price: Number.isFinite(price) ? price : 0,
+    image: btn.dataset.image
+  });
+  showAddedFeedback(btn);
+
+  /* Pas d'upsell quand on ajoute déjà un add-on. */
+  if (btn.dataset.page === 'addons') return;
+  openAddonUpsell({ page: btn.dataset.page || '' });
 }
 
 /* ---- Gestion des boutons "Add to cart" ---- */
 function initAddButtons() {
   document.querySelectorAll('[data-add-to-cart]').forEach(function (btn) {
+    if (btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
     btn.addEventListener('click', function (e) {
       e.preventDefault();
-      addToCart({
-        id:    btn.dataset.id,
-        name:  btn.dataset.name,
-        price: parseFloat(btn.dataset.price),
-        image: btn.dataset.image
-      });
-      showAddedFeedback(btn);
+      addToCartFromButton(btn);
     });
   });
+}
+
+/* ============================================
+   POPUP "COMPLETE YOUR PARTY"
+   ============================================ */
+const UPSELL_CONTENT_API = '/.netlify/functions/site-content';
+let upsellContentPromise = null;
+let upsellModal = null;
+let upsellLastFocus = null;
+let upsellToastTimer = null;
+
+function upsellMoney(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return '';
+  return '$' + (Math.round(n * 100) / 100).toString().replace(/\.00$/, '');
+}
+
+function upsellImageSrc(value) {
+  const src = String(value == null ? '' : value).trim();
+  if (!src || /^(javascript|data|vbscript):/i.test(src)) {
+    return 'images/placeholder.svg';
+  }
+  return src;
+}
+
+/* Réutilise le contenu déjà chargé par content.js, sinon charge l'API. */
+function loadUpsellContent() {
+  if (typeof loadSiteContent === 'function') {
+    return loadSiteContent();
+  }
+
+  if (!upsellContentPromise) {
+    upsellContentPromise = fetch(UPSELL_CONTENT_API, { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+
+  return upsellContentPromise;
+}
+
+function upsellAddonsFromContent(content) {
+  if (!content || !Array.isArray(content.products)) return [];
+
+  return content.products
+    .filter(function (product) {
+      return product && product.page === 'addons' && product.available !== false;
+    })
+    .slice()
+    .sort(function (a, b) {
+      return (Number(a.position) || 0) - (Number(b.position) || 0) ||
+        String(a.name || '').localeCompare(String(b.name || ''));
+    });
+}
+
+function ensureCartToast() {
+  let toast = document.getElementById('cartToast');
+  if (toast) return toast;
+
+  toast = document.createElement('div');
+  toast.id = 'cartToast';
+  toast.className = 'cart-toast';
+  toast.setAttribute('role', 'status');
+  toast.setAttribute('aria-live', 'polite');
+  document.body.appendChild(toast);
+  return toast;
+}
+
+function showCartToast(message) {
+  const toast = ensureCartToast();
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+
+  if (upsellToastTimer) clearTimeout(upsellToastTimer);
+  upsellToastTimer = setTimeout(function () {
+    toast.classList.remove('is-visible');
+  }, 2200);
+}
+
+function upsellFocusableItems() {
+  if (!upsellModal) return [];
+  return Array.prototype.slice.call(
+    upsellModal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')
+  ).filter(function (el) {
+    return el.offsetParent !== null;
+  });
+}
+
+function updateUpsellSelection() {
+  if (!upsellModal) return;
+
+  const checkboxes = upsellModal.querySelectorAll('input[name="upsell-addon"]');
+  let count = 0;
+
+  checkboxes.forEach(function (checkbox) {
+    const label = checkbox.closest('.upsell-item');
+    if (label) label.classList.toggle('is-selected', checkbox.checked);
+    if (checkbox.checked) count += 1;
+  });
+
+  const submit = upsellModal.querySelector('#upsellSubmit');
+  if (submit) {
+    submit.disabled = count === 0;
+    submit.textContent = count === 0 ? 'Add selected' : 'Add selected (' + count + ')';
+  }
+}
+
+function closeAddonUpsell() {
+  if (!upsellModal) return;
+
+  upsellModal.classList.remove('is-open');
+  upsellModal.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('upsell-open');
+
+  if (upsellLastFocus && typeof upsellLastFocus.focus === 'function') {
+    upsellLastFocus.focus();
+  }
+  upsellLastFocus = null;
+}
+
+function submitAddonUpsell() {
+  if (!upsellModal) return;
+
+  const checked = Array.prototype.slice.call(
+    upsellModal.querySelectorAll('input[name="upsell-addon"]:checked')
+  );
+
+  checked.forEach(function (input) {
+    const price = parseFloat(input.dataset.price);
+    addToCart({
+      id: input.dataset.id,
+      name: input.dataset.name,
+      price: Number.isFinite(price) ? price : 0,
+      image: input.dataset.image
+    });
+  });
+
+  const count = checked.length;
+  closeAddonUpsell();
+
+  if (count === 1) {
+    showCartToast('Add-on added to your cart');
+  } else if (count > 1) {
+    showCartToast(count + ' add-ons added to your cart');
+  }
+}
+
+function handleUpsellKeydown(event) {
+  if (!upsellModal || !upsellModal.classList.contains('is-open')) return;
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeAddonUpsell();
+    return;
+  }
+
+  if (event.key !== 'Tab') return;
+
+  const items = upsellFocusableItems();
+  if (!items.length) return;
+
+  const first = items[0];
+  const last = items[items.length - 1];
+
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+function ensureAddonUpsell() {
+  if (upsellModal) return upsellModal;
+
+  upsellModal = document.createElement('div');
+  upsellModal.id = 'addonUpsell';
+  upsellModal.className = 'upsell-overlay';
+  upsellModal.setAttribute('aria-hidden', 'true');
+  upsellModal.innerHTML =
+    '<div class="upsell-dialog" role="dialog" aria-modal="true" aria-labelledby="upsellTitle">' +
+      '<button type="button" class="upsell-close" data-upsell-close aria-label="Close">&times;</button>' +
+      '<div class="upsell-header">' +
+        '<span class="upsell-kicker">One more thing</span>' +
+        '<h2 id="upsellTitle">Complete your party</h2>' +
+        '<p>Add extras to your order. Select as many as you like.</p>' +
+      '</div>' +
+      '<div class="upsell-body">' +
+        '<div class="upsell-list" id="upsellList"></div>' +
+      '</div>' +
+      '<div class="upsell-footer">' +
+        '<a class="upsell-link" href="add-ons.html">See all add-ons <span aria-hidden="true">&rarr;</span></a>' +
+        '<div class="upsell-actions">' +
+          '<button type="button" class="btn btn-pink upsell-submit" id="upsellSubmit" disabled>Add selected</button>' +
+          '<button type="button" class="upsell-decline" data-upsell-close>No thanks, maybe later</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  document.body.appendChild(upsellModal);
+
+  upsellModal.addEventListener('click', function (event) {
+    if (event.target === upsellModal || event.target.closest('[data-upsell-close]')) {
+      closeAddonUpsell();
+    }
+  });
+
+  upsellModal.addEventListener('change', function (event) {
+    if (event.target.matches('input[name="upsell-addon"]')) {
+      updateUpsellSelection();
+    }
+  });
+
+  upsellModal.querySelector('#upsellSubmit').addEventListener('click', submitAddonUpsell);
+  document.addEventListener('keydown', handleUpsellKeydown);
+
+  return upsellModal;
+}
+
+function renderUpsellAddons(addons) {
+  const list = upsellModal.querySelector('#upsellList');
+  if (!list) return;
+
+  list.innerHTML = addons.map(function (addon) {
+    const price = Number(addon.price);
+    const hasPrice = Number.isFinite(price) && price > 0;
+    const image = escapeHtml(upsellImageSrc(addon.image));
+    const name = escapeHtml(addon.name || 'Add-on');
+    const description = escapeHtml(addon.shortDesc || '');
+
+    if (!hasPrice) {
+      return (
+        '<div class="upsell-item upsell-item--call">' +
+          '<span class="upsell-media"><img src="' + image + '" alt="' + name + '" loading="lazy" /></span>' +
+          '<span class="upsell-info">' +
+            '<strong>' + name + '</strong>' +
+            (description ? '<span class="upsell-desc">' + description + '</span>' : '') +
+            '<span class="upsell-price">Call for price</span>' +
+          '</span>' +
+          '<a class="upsell-call" href="tel:2674053125">Call</a>' +
+        '</div>'
+      );
+    }
+
+    return (
+      '<label class="upsell-item">' +
+        '<input type="checkbox" name="upsell-addon"' +
+          ' value="' + escapeHtml(addon.id) + '"' +
+          ' data-id="' + escapeHtml(addon.id) + '"' +
+          ' data-name="' + name + '"' +
+          ' data-price="' + escapeHtml(addon.price) + '"' +
+          ' data-image="' + image + '" />' +
+        '<span class="upsell-media"><img src="' + image + '" alt="' + name + '" loading="lazy" /></span>' +
+        '<span class="upsell-info">' +
+          '<strong>' + name + '</strong>' +
+          (description ? '<span class="upsell-desc">' + description + '</span>' : '') +
+          '<span class="upsell-price">' + escapeHtml(upsellMoney(addon.price)) + '</span>' +
+        '</span>' +
+        '<span class="upsell-check" aria-hidden="true"></span>' +
+      '</label>'
+    );
+  }).join('');
+
+  updateUpsellSelection();
+}
+
+async function openAddonUpsell(context) {
+  if (context && context.page === 'addons') return;
+
+  const content = await loadUpsellContent();
+  const addons = upsellAddonsFromContent(content);
+  if (!addons.length) return;
+
+  ensureAddonUpsell();
+  renderUpsellAddons(addons);
+
+  upsellLastFocus = document.activeElement;
+  upsellModal.classList.add('is-open');
+  upsellModal.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('upsell-open');
+
+  const first = upsellModal.querySelector('input[name="upsell-addon"]') ||
+    upsellModal.querySelector('.upsell-close');
+  if (first) first.focus();
 }
 
 /* ---- Rendu de la page panier ---- */
@@ -340,6 +648,7 @@ function initPartyPackage() {
   // Ajoute au panier avec la BONNE IMAGE
   addPartyBtn.addEventListener('click', function(e) {
     e.preventDefault();
+    if (this.dataset.feedback === '1') return;
     
     const selectedInflatable = document.querySelector('input[name="inflatable-choice"]:checked').value;
     const selectedRadio = document.querySelector('input[name="inflatable-choice"]:checked');
@@ -354,6 +663,7 @@ function initPartyPackage() {
     });
     
     showAddedFeedback(this);
+    openAddonUpsell({ page: this.dataset.page || 'inflatables' });
   });
 }
 
