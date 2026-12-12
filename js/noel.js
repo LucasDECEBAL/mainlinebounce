@@ -1,14 +1,133 @@
 /* ============================================
-   MAIN LINE BOUNCE - MAQUETTE NOEL V3
-   Décorations légères, chargées uniquement par noel.html
+   MAIN LINE BOUNCE - COUCHE NOEL SITE-WIDE
+   Active sur toutes les pages publiques, sauf admin.
    ============================================ */
 (function () {
   "use strict";
 
+  /* Passez à false pour désactiver la couche Noël sur les pages publiques. */
+  var NOEL_ENABLED = true;
+  if (!NOEL_ENABLED) return;
+
+  var SOBER_PAGES = ["checkout.html", "success.html", "privacy.html", "404.html"];
+
+  var PHONE_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L8 9.6a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2Z"></path>' +
+    "</svg>";
+
+  var CART_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="9" cy="21" r="1"></circle>' +
+      '<circle cx="20" cy="21" r="1"></circle>' +
+      '<path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"></path>' +
+    "</svg>";
+
+  var GIFT_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M20 12v9H4v-9"></path>' +
+      '<path d="M2 7h20v5H2z"></path>' +
+      '<path d="M12 22V7"></path>' +
+      '<path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7Z"></path>' +
+      '<path d="M12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7Z"></path>' +
+    "</svg>";
+
+  var CALENDAR_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="3" y="5" width="18" height="16" rx="2"></rect>' +
+      '<path d="M16 3v4M8 3v4M3 11h18"></path>' +
+      '<path d="M8 15h.01M12 15h.01M16 15h.01"></path>' +
+    "</svg>";
+
+  var ARROW_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M5 12h14M13 6l6 6-6 6"></path>' +
+    "</svg>";
+
+  var SNOWFLAKE_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11"></path>' +
+      '<path d="m9 4 3 3 3-3M9 20l3-3 3 3"></path>' +
+    "</svg>";
+
+  var CHECK_SVG =
+    '<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<circle cx="12" cy="12" r="9"></circle>' +
+      '<path d="m8.5 12 2.5 2.5 4.5-5"></path>' +
+    "</svg>";
+
+  var VAN_SVG =
+    '<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M3 16V7a1 1 0 0 1 1-1h9v10"></path>' +
+      '<path d="M13 10h4l4 4v2h-8"></path>' +
+      '<circle cx="7" cy="17" r="2"></circle>' +
+      '<circle cx="17" cy="17" r="2"></circle>' +
+    "</svg>";
+
+  var SPRIG_SVG =
+    '<svg class="holiday-sprig" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M32 58V14"></path>' +
+      '<path d="M32 28c-8 0-14-5-16-12 8 0 14 5 16 12Z"></path>' +
+      '<path d="M32 38c8 0 14-5 16-12-8 0-14 5-16 12Z"></path>' +
+      '<path d="M32 46c-7 0-12-4-14-10 7 0 12 4 14 10Z"></path>' +
+      '<path d="M32 20c6 0 11-4 13-9-6 0-11 4-13 9Z"></path>' +
+    "</svg>";
+
+  var HAT_SVG =
+    '<svg viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs>' +
+        '<linearGradient id="noelHatRed" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="#b91c1c"/>' +
+          '<stop offset="1" stop-color="#7f1d1d"/>' +
+        "</linearGradient>" +
+      "</defs>" +
+      '<path d="M12 40 C 10 24 24 8 44 8 C 52 8 58 14 56 22 C 54 30 40 34 30 40 Z" fill="url(#noelHatRed)"/>' +
+      '<path d="M12 40 C 10 24 24 8 44 8 C 52 8 58 14 56 22 C 54 30 40 34 30 40 Z" fill="none" stroke="#7f1d1d" stroke-width="1" opacity=".45"/>' +
+      '<path d="M8 38 C 20 32 44 32 58 38 C 50 44 22 44 8 38 Z" fill="#fff8ef"/>' +
+      '<path d="M8 38 C 20 32 44 32 58 38 C 50 44 22 44 8 38 Z" fill="none" stroke="#e8d9c6" stroke-width="1"/>' +
+      '<circle cx="56" cy="18" r="7" fill="#fff8ef"/>' +
+      '<circle cx="56" cy="18" r="7" fill="none" stroke="#e8d9c6" stroke-width="1"/>' +
+      '<path d="M14 38 C 24 34 40 34 52 38" fill="none" stroke="#d6a84f" stroke-width="1.2" opacity=".55"/>' +
+    "</svg>";
+
+  var FEATURES_HTML =
+    '<div class="feature-badge">' + CHECK_SVG + "<span>Certified</span></div>" +
+    '<div class="feature-badge">' + VAN_SVG + "<span>Delivery &amp; setup</span></div>";
+
+  var CTA_HTML =
+    SPRIG_SVG +
+    "<strong>December weekends are booking now.</strong>" +
+    "<p>Reserve your inflatable, silent disco or photo booth setup for family parties, teen nights and holiday gatherings.</p>" +
+    '<a href="inflatables.html" class="btn holiday-btn">Plan my holiday party' + ARROW_SVG + "</a>";
+
+  var PROMO_ICON_HTML = '<span class="promo-icon" aria-hidden="true">' + CALENDAR_SVG + "</span>";
+
+  function pageName() {
+    var parts = window.location.pathname.split("/");
+    return (parts[parts.length - 1] || "").toLowerCase();
+  }
+
+  function isSober() {
+    return document.body.hasAttribute("data-noel-sober") || SOBER_PAGES.indexOf(pageName()) !== -1;
+  }
+
+  function isHomePage() {
+    var name = pageName();
+    return name === "" || name === "index.html" || name === "noel.html";
+  }
+
+  function addBodyClass() {
+    document.body.classList.add("noel");
+    if (isSober()) document.body.classList.add("noel-sober");
+  }
+
   function addSnow() {
-    var layer = document.querySelector(".snowfall");
-    if (!layer) return;
+    if (document.querySelector(".snowfall")) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var layer = document.createElement("div");
+    layer.className = "snowfall";
+    layer.setAttribute("aria-hidden", "true");
 
     var count = window.innerWidth < 700 ? 14 : 24;
     var fragment = document.createDocumentFragment();
@@ -26,53 +145,89 @@
     }
 
     layer.appendChild(fragment);
+    document.body.insertBefore(layer, document.body.firstChild);
+  }
+
+  function addGarland() {
+    if (document.querySelector(".holiday-garland")) return;
+    var header = document.querySelector(".site-header");
+    if (!header) return;
+
+    var garland = document.createElement("div");
+    garland.className = "holiday-garland";
+    garland.setAttribute("aria-hidden", "true");
+    header.insertAdjacentElement("afterend", garland);
   }
 
   function addSantaHat() {
     var logo = document.querySelector(".site-header .logo");
-    if (!logo || logo.querySelector(".santa-hat")) return;
+    if (!logo || !logo.querySelector("img") || logo.querySelector(".santa-hat")) return;
 
     logo.classList.add("has-santa-hat");
-
     var hat = document.createElement("span");
     hat.className = "santa-hat";
     hat.setAttribute("aria-hidden", "true");
-    hat.innerHTML =
-      '<svg viewBox="0 0 64 52" xmlns="http://www.w3.org/2000/svg">' +
-        '<defs>' +
-          '<linearGradient id="noelHatRed" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0" stop-color="#b91c1c"/>' +
-            '<stop offset="1" stop-color="#7f1d1d"/>' +
-          '</linearGradient>' +
-        '</defs>' +
-        '<path d="M12 40 C 10 24 24 8 44 8 C 52 8 58 14 56 22 C 54 30 40 34 30 40 Z" fill="url(#noelHatRed)"/>' +
-        '<path d="M12 40 C 10 24 24 8 44 8 C 52 8 58 14 56 22 C 54 30 40 34 30 40 Z" fill="none" stroke="#7f1d1d" stroke-width="1" opacity=".45"/>' +
-        '<path d="M8 38 C 20 32 44 32 58 38 C 50 44 22 44 8 38 Z" fill="#fff8ef"/>' +
-        '<path d="M8 38 C 20 32 44 32 58 38 C 50 44 22 44 8 38 Z" fill="none" stroke="#e8d9c6" stroke-width="1"/>' +
-        '<circle cx="56" cy="18" r="7" fill="#fff8ef"/>' +
-        '<circle cx="56" cy="18" r="7" fill="none" stroke="#e8d9c6" stroke-width="1"/>' +
-        '<path d="M14 38 C 24 34 40 34 52 38" fill="none" stroke="#d6a84f" stroke-width="1.2" opacity=".55"/>' +
-      "</svg>";
-
+    hat.innerHTML = HAT_SVG;
     logo.appendChild(hat);
   }
 
-  function addFooterNote() {
-    var brand = document.querySelector(".site-footer .footer-brand");
-    if (!brand || brand.querySelector(".holiday-footer-note")) return;
+  function addHeaderIcons() {
+    var phoneIcon = document.querySelector(".site-header .phone-icon");
+    if (phoneIcon && !phoneIcon.querySelector("svg")) {
+      phoneIcon.innerHTML = PHONE_SVG;
+    }
 
-    var note = document.createElement("p");
-    note.className = "holiday-footer-note";
-    note.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        '<path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11"/>' +
-        '<path d="m9 4 3 3 3-3M9 20l3-3 3 3"/>' +
-      "</svg>" +
-      "<span>Happy holidays from the Main Line Bounce family. Indoor setups available all winter.</span>";
-    brand.appendChild(note);
+    var cartLink = document.querySelector(".site-header .cart-link");
+    if (cartLink && !cartLink.querySelector("svg")) {
+      var badge = cartLink.querySelector(".cart-badge");
+      while (cartLink.firstChild) cartLink.removeChild(cartLink.firstChild);
+      cartLink.insertAdjacentHTML("afterbegin", CART_SVG);
+      if (badge) cartLink.appendChild(badge);
+    }
+
+    var footerCta = document.querySelector(".site-footer .footer-cta");
+    if (footerCta && !footerCta.querySelector("svg")) {
+      var number = footerCta.textContent.replace("📞", "").trim();
+      footerCta.innerHTML = PHONE_SVG + " " + number;
+    }
   }
 
-  function decoratePromo() {
+  function addVibeArrows() {
+    document.querySelectorAll('.vibe-cta > span[aria-hidden="true"]').forEach(function (span) {
+      if (span.textContent.trim() === "→") {
+        span.outerHTML = ARROW_SVG;
+      }
+    });
+  }
+
+  function addHeroExperience() {
+    var heroContent = document.querySelector(".hero-content");
+    if (!heroContent) return;
+
+    var features = heroContent.querySelector(".hero-features");
+    if (features && !features.querySelector(".feature-icon")) {
+      features.innerHTML = FEATURES_HTML;
+    }
+
+    if (!heroContent.querySelector(".holiday-cta")) {
+      var cta = document.createElement("div");
+      cta.className = "holiday-cta";
+      cta.innerHTML = CTA_HTML;
+      if (features) features.insertAdjacentElement("afterend", cta);
+      else heroContent.appendChild(cta);
+    }
+  }
+
+  function addPromoIcons() {
+    document.querySelectorAll(".promo-banner").forEach(function (banner) {
+      if (banner.querySelector(".promo-icon")) return;
+      banner.insertAdjacentHTML("beforeend", PROMO_ICON_HTML);
+    });
+  }
+
+  function decorateHomePromo() {
+    if (!isHomePage()) return;
+
     var banner = document.querySelector('.promo-banner[data-banner="home"]');
     if (!banner) return;
 
@@ -88,35 +243,67 @@
       text.textContent = "";
       text.style.display = "none";
     }
-    title.textContent = "Holiday parties, indoors";
-    if (sub) sub.textContent = "Inflatables, silent disco and photo booths, set up inside.";
+    title.textContent = "Book your holiday party for December weekends";
+    if (sub) sub.textContent = "Inflatables, silent disco, photo booths and add-ons, delivered and set up.";
     if (button) {
-      button.textContent = "Plan my holiday party";
-      button.setAttribute("href", "inflatables.html");
+      button.textContent = "Plan my party";
+      button.href = "inflatables.html";
     }
 
     banner.dataset.noelApplied = "1";
   }
 
-  function watchPromo() {
+  function watchHomePromo() {
+    if (!isHomePage()) return;
+
     var banner = document.querySelector('.promo-banner[data-banner="home"]');
     if (!banner) return;
 
-    decoratePromo();
+    decorateHomePromo();
 
     var observer = new MutationObserver(function () {
-      decoratePromo();
+      decorateHomePromo();
       if (banner.dataset.noelApplied === "1") observer.disconnect();
     });
 
     observer.observe(banner, { childList: true, subtree: true, characterData: true });
   }
 
+  function addFooterNote() {
+    var brand = document.querySelector(".site-footer .footer-brand");
+    if (!brand || brand.querySelector(".holiday-footer-note")) return;
+
+    var note = document.createElement("p");
+    note.className = "holiday-footer-note";
+    var message = isSober()
+      ? "Happy holidays from the Main Line Bounce family."
+      : "Happy holidays from the Main Line Bounce family. Book early for December weekends.";
+    note.innerHTML = SNOWFLAKE_SVG + "<span>" + message + "</span>";
+    brand.appendChild(note);
+  }
+
+  function addFooterButton() {
+    var button = document.querySelector(".site-footer .footer-contact .btn");
+    if (!button || button.classList.contains("footer-book-btn")) return;
+
+    button.classList.add("footer-book-btn");
+    if (!isSober()) {
+      button.insertAdjacentHTML("beforeend", GIFT_SVG);
+    }
+  }
+
   function init() {
+    addBodyClass();
     addSnow();
+    addGarland();
     addSantaHat();
+    addHeaderIcons();
+    addVibeArrows();
+    addHeroExperience();
+    addPromoIcons();
     addFooterNote();
-    watchPromo();
+    addFooterButton();
+    watchHomePromo();
   }
 
   if (document.readyState === "loading") {

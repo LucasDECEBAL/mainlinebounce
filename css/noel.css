@@ -29,7 +29,7 @@ body.noel ::selection {
 
 /* Masqué uniquement dans la maquette pour garder la première vue propre.
    Le bandeau de consentement reste actif sur le site réel. */
-body.noel #mlb-consent-banner {
+body.noel-mockup #mlb-consent-banner {
   display: none !important;
 }
 
@@ -124,6 +124,16 @@ body.noel #mlb-consent-banner {
   background: var(--color-orange-hover);
 }
 
+.noel .success-wrap .btn-home {
+  background: var(--noel-berry);
+  color: var(--noel-cream);
+}
+
+.noel .success-wrap .btn-home:hover {
+  background: var(--noel-berry-soft);
+  color: var(--noel-cream);
+}
+
 .noel .footer-cta {
   display: inline-flex;
   align-items: center;
@@ -207,12 +217,17 @@ body.noel #mlb-consent-banner {
 }
 
 /* ---------- Hero ---------- */
-.noel .hero h1 {
+.noel .hero-content .hero-badge,
+.noel .hero-tiles .vibe-kicker {
+  display: none;
+}
+
+.noel .hero-content h1 {
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
-.noel .hero h1::after {
+.noel .hero-content h1::after {
   content: "";
   display: block;
   width: 86px;
@@ -222,7 +237,7 @@ body.noel #mlb-consent-banner {
   background: linear-gradient(90deg, var(--noel-green), var(--noel-brass), var(--noel-berry-soft));
 }
 
-.noel .hero-subtitle {
+.noel .hero-content .hero-subtitle {
   max-width: 48ch;
   color: #4f4b59;
 }
