@@ -129,11 +129,137 @@
       cta: "See packages",
       href: "#catalog-root",
     },
+    "photo-booths": {
+      title: "Photo booths, indoors",
+      sub: "Unlimited prints and props, set up inside.",
+      cta: "See the booth",
+      href: "#catalog-root",
+    },
     "add-ons": {
       title: "Complete your party",
       sub: "Tents, tables, chairs and extras, delivered and set up.",
       cta: "Shop add-ons",
       href: "#catalog-root",
+    },
+    "product": {
+      title: "Holiday parties, indoors",
+      sub: "Add this rental to your indoor setup.",
+      cta: "View cart",
+      href: "cart.html",
+    },
+    "cart": {
+      title: "Your holiday setup",
+      sub: "Review your rentals, then pick your date at checkout.",
+      cta: "Checkout",
+      href: "checkout.html",
+    },
+    "checkout": {
+      title: "Book your holiday party",
+      sub: "Choose your date and pay securely online.",
+      cta: "Need help? Call us",
+      href: "tel:2674053125",
+    },
+    "success": {
+      title: "Your holiday party is booked",
+      sub: "We will confirm the details and see you on the day.",
+      cta: "Back to home",
+      href: "index.html",
+    },
+    "faq": {
+      title: "Holiday party questions",
+      sub: "Indoor setups, delivery, weather and booking, answered.",
+      cta: "Plan my holiday party",
+      href: "inflatables.html",
+    },
+    "about": {
+      title: "Holiday parties, indoors",
+      sub: "Meet the crew behind your Main Line party rentals.",
+      cta: "Browse rentals",
+      href: "inflatables.html",
+    },
+    "blog": {
+      title: "Holiday party ideas",
+      sub: "Indoor setups, party tips and rental guides from the Main Line.",
+      cta: "Plan my holiday party",
+      href: "inflatables.html",
+    },
+    "blog-post": {
+      title: "Holiday party ideas",
+      sub: "Indoor setups, party tips and rental guides from the Main Line.",
+      cta: "Browse rentals",
+      href: "inflatables.html",
+    },
+    "privacy": {
+      title: "Your data, kept simple",
+      sub: "How we handle booking details and cookies.",
+      cta: "Back to home",
+      href: "index.html",
+    },
+    "404": {
+      title: "This page took a snow day",
+      sub: "The page you wanted is not here, but the party is still on.",
+      cta: "Back to home",
+      href: "index.html",
+    },
+    "big-fun-xl": {
+      title: "Big and Fun XL, indoors",
+      sub: "Our biggest bounce house, set up inside this winter.",
+      cta: "Book this rental",
+      href: "inflatables.html",
+    },
+    "combo-special-1": {
+      title: "Combo specials, indoors",
+      sub: "Two inflatables in one bundle, set up inside this winter.",
+      cta: "See combos",
+      href: "inflatables.html",
+    },
+    "combo-special-2": {
+      title: "Combo specials, indoors",
+      sub: "Two inflatables in one bundle, set up inside this winter.",
+      cta: "See combos",
+      href: "inflatables.html",
+    },
+    "dolphin-slide": {
+      title: "Water Slide, indoors",
+      sub: "Plan a warm-weather party with our water slide.",
+      cta: "Browse rentals",
+      href: "inflatables.html",
+    },
+    "foam-machine": {
+      title: "Foam Machine, indoors",
+      sub: "Turn any room into a foam party this winter.",
+      cta: "Browse add-ons",
+      href: "add-ons.html",
+    },
+    "magic-castle": {
+      title: "Magic Castle, indoors",
+      sub: "A classic bounce house, set up inside this winter.",
+      cta: "Book this rental",
+      href: "inflatables.html",
+    },
+    "slip-and-slide": {
+      title: "Slip and Slide",
+      sub: "Save it for the warm weather. Browse indoor rentals for winter.",
+      cta: "Browse rentals",
+      href: "inflatables.html",
+    },
+    "superhero-combo": {
+      title: "Super Hero Combo, indoors",
+      sub: "Action-packed bouncing, set up inside this winter.",
+      cta: "Book this rental",
+      href: "inflatables.html",
+    },
+    "tropical-paradise": {
+      title: "Tropical Paradise, indoors",
+      sub: "Bring the island vibe inside this winter.",
+      cta: "Book this rental",
+      href: "inflatables.html",
+    },
+    "default": {
+      title: "Holiday parties, indoors",
+      sub: "Inflatables, silent disco and photo booths, set up inside.",
+      cta: "Plan my holiday party",
+      href: "inflatables.html",
     },
   };
 
@@ -150,7 +276,7 @@
   function promoCopyForPage() {
     var name = pageName();
     if (name === "" || name === "noel") name = "index";
-    return PROMO_COPY[name] || null;
+    return PROMO_COPY[name] || PROMO_COPY.default;
   }
 
   function addBodyClass() {
@@ -276,40 +402,55 @@
     });
   }
 
-  function hasExpiredPromo(banner) {
-    var nodes = banner.querySelectorAll(".promo-text, .promo-title, .promo-sub, .promo-btn");
-    var content = Array.prototype.map.call(nodes, function (node) {
-      return node.textContent;
-    }).join(" ");
-    return /25%\s*OFF|BOOK EARLY|WINTER\/FALL|Dance floors \+ wireless headsets|misting fans & more/i.test(content) ||
-      /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(content);
+  function ensurePromoBanner() {
+    var existing = document.querySelector(".promo-banner");
+    if (existing) return existing;
+
+    var header = document.querySelector(".site-header");
+    if (!header) return null;
+
+    var banner = document.createElement("div");
+    banner.className = "promo-banner";
+    banner.setAttribute("data-banner", pageName() || "index");
+    banner.innerHTML =
+      '<span class="promo-text"></span>' +
+      '<strong class="promo-title"></strong>' +
+      '<span class="promo-sub"></span>' +
+      '<a href="#" class="promo-btn"></a>';
+
+    var anchor = document.querySelector(".holiday-garland") || header;
+    anchor.insertAdjacentElement("afterend", banner);
+    return banner;
   }
 
   function decoratePromo() {
     var copy = promoCopyForPage();
-    if (!copy) return;
-
     var banner = document.querySelector(".promo-banner[data-banner]");
-    if (!banner) return;
+    if (!banner || !copy) return;
 
-    var title = banner.querySelector(".promo-title");
-    if (!title || !title.textContent.trim()) return;
-    if (banner.dataset.noelChecked === "1" || banner.dataset.noelApplied === "1") return;
-
-    if (!hasExpiredPromo(banner)) {
-      banner.dataset.noelChecked = "1";
-      return;
+    if (banner.style.display === "none") {
+      banner.style.display = "flex";
     }
 
-    var text = banner.querySelector(".promo-text");
+    var title = banner.querySelector(".promo-title");
     var sub = banner.querySelector(".promo-sub");
     var button = banner.querySelector(".promo-btn");
+    var text = banner.querySelector(".promo-text");
+
+    var textHidden = !text || text.style.display === "none" || !text.textContent;
+
+    if (textHidden &&
+        title && title.textContent === copy.title &&
+        sub && sub.textContent === copy.sub &&
+        button && button.textContent === copy.cta) {
+      return;
+    }
 
     if (text) {
       text.textContent = "";
       text.style.display = "none";
     }
-    title.textContent = copy.title;
+    if (title) title.textContent = copy.title;
     if (sub) {
       sub.textContent = copy.sub;
       sub.style.display = "";
@@ -325,8 +466,6 @@
   }
 
   function watchPromo() {
-    if (!promoCopyForPage()) return;
-
     var banner = document.querySelector(".promo-banner[data-banner]");
     if (!banner) return;
 
@@ -334,10 +473,19 @@
 
     var observer = new MutationObserver(function () {
       decoratePromo();
-      if (banner.dataset.noelChecked === "1") observer.disconnect();
     });
 
-    observer.observe(banner, { childList: true, subtree: true, characterData: true });
+    observer.observe(banner, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: ["style"],
+    });
+
+    window.setTimeout(function () {
+      observer.disconnect();
+    }, 8000);
   }
 
   function addFooterNote() {
@@ -371,6 +519,7 @@
     addHeaderIcons();
     addVibeArrows();
     addHeroExperience();
+    ensurePromoBanner();
     addPromoIcons();
     addFooterNote();
     addFooterButton();
