@@ -9,7 +9,7 @@
   var NOEL_ENABLED = true;
   if (!NOEL_ENABLED) return;
 
-  var SOBER_PAGES = ["checkout.html", "success.html", "privacy.html", "404.html"];
+  var SOBER_PAGES = ["checkout", "success", "privacy", "404"];
 
   var PHONE_SVG =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -111,25 +111,25 @@
   var PROMO_ICON_HTML = '<span class="promo-icon" aria-hidden="true">' + CALENDAR_SVG + "</span>";
 
   var PROMO_COPY = {
-    "index.html": {
+    "index": {
       title: "Holiday parties, indoors",
       sub: "Inflatables, silent disco and photo booths, set up inside.",
       cta: "Plan my holiday party",
       href: "inflatables.html",
     },
-    "inflatables.html": {
+    "inflatables": {
       title: "Holiday parties, indoors",
       sub: "Bounce houses and combos, set up inside.",
       cta: "Call now",
       href: "tel:2674053125",
     },
-    "silent-disco.html": {
+    "silent-disco": {
       title: "Silent disco, indoors",
       sub: "Dance floor and wireless headsets, set up inside.",
       cta: "See packages",
       href: "#catalog-root",
     },
-    "add-ons.html": {
+    "add-ons": {
       title: "Complete your party",
       sub: "Tents, tables, chairs and extras, delivered and set up.",
       cta: "Shop add-ons",
@@ -139,7 +139,8 @@
 
   function pageName() {
     var parts = window.location.pathname.split("/");
-    return (parts[parts.length - 1] || "").toLowerCase();
+    var name = (parts[parts.length - 1] || "").toLowerCase();
+    return name.replace(/\.html$/, "");
   }
 
   function isSober() {
@@ -148,7 +149,7 @@
 
   function promoCopyForPage() {
     var name = pageName();
-    if (name === "" || name === "noel.html") name = "index.html";
+    if (name === "" || name === "noel") name = "index";
     return PROMO_COPY[name] || null;
   }
 
@@ -275,6 +276,15 @@
     });
   }
 
+  function hasExpiredPromo(banner) {
+    var nodes = banner.querySelectorAll(".promo-text, .promo-title, .promo-sub, .promo-btn");
+    var content = Array.prototype.map.call(nodes, function (node) {
+      return node.textContent;
+    }).join(" ");
+    return /25%\s*OFF|BOOK EARLY|WINTER\/FALL|Dance floors \+ wireless headsets|misting fans & more/i.test(content) ||
+      /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(content);
+  }
+
   function decoratePromo() {
     var copy = promoCopyForPage();
     if (!copy) return;
@@ -284,7 +294,12 @@
 
     var title = banner.querySelector(".promo-title");
     if (!title || !title.textContent.trim()) return;
-    if (banner.dataset.noelApplied === "1") return;
+    if (banner.dataset.noelChecked === "1" || banner.dataset.noelApplied === "1") return;
+
+    if (!hasExpiredPromo(banner)) {
+      banner.dataset.noelChecked = "1";
+      return;
+    }
 
     var text = banner.querySelector(".promo-text");
     var sub = banner.querySelector(".promo-sub");
@@ -295,13 +310,18 @@
       text.style.display = "none";
     }
     title.textContent = copy.title;
-    if (sub) sub.textContent = copy.sub;
+    if (sub) {
+      sub.textContent = copy.sub;
+      sub.style.display = "";
+    }
     if (button) {
       button.textContent = copy.cta;
       button.href = copy.href;
+      button.style.display = "";
     }
 
     banner.dataset.noelApplied = "1";
+    banner.dataset.noelChecked = "1";
   }
 
   function watchPromo() {
@@ -314,7 +334,7 @@
 
     var observer = new MutationObserver(function () {
       decoratePromo();
-      if (banner.dataset.noelApplied === "1") observer.disconnect();
+      if (banner.dataset.noelChecked === "1") observer.disconnect();
     });
 
     observer.observe(banner, { childList: true, subtree: true, characterData: true });
