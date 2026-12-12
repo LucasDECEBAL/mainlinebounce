@@ -1,5 +1,5 @@
 /* ============================================
-   MAIN LINE BOUNCE - MAQUETTE NOEL V2
+   MAIN LINE BOUNCE - MAQUETTE NOEL V3
    Décorations légères, chargées uniquement par noel.html
    ============================================ */
 (function () {
@@ -68,7 +68,7 @@
         '<path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11"/>' +
         '<path d="m9 4 3 3 3-3M9 20l3-3 3 3"/>' +
       "</svg>" +
-      "<span>Happy holidays from the Main Line Bounce family. Book early for December weekends.</span>";
+      "<span>Happy holidays from the Main Line Bounce family. Indoor setups available all winter.</span>";
     brand.appendChild(note);
   }
 
@@ -88,11 +88,11 @@
       text.textContent = "";
       text.style.display = "none";
     }
-    title.textContent = "Book your holiday party for December weekends";
-    if (sub) sub.textContent = "Inflatables, silent disco, photo booths and add-ons, delivered and set up.";
+    title.textContent = "Holiday parties, indoors";
+    if (sub) sub.textContent = "Inflatables, silent disco and photo booths, set up inside.";
     if (button) {
-      button.textContent = "Plan my party";
-      button.href = "inflatables.html";
+      button.textContent = "Plan my holiday party";
+      button.setAttribute("href", "inflatables.html");
     }
 
     banner.dataset.noelApplied = "1";

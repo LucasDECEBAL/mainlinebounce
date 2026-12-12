@@ -1,5 +1,5 @@
 /* ============================================
-   MAIN LINE BOUNCE - MAQUETTE NOEL V2
+   MAIN LINE BOUNCE - MAQUETTE NOEL V3
    Couche saisonnière chargée uniquement par noel.html
    ============================================ */
 
@@ -369,13 +369,18 @@ body.noel #mlb-consent-banner {
   color: var(--noel-brass);
 }
 
-.footer-book-btn {
+.footer-book-btn,
+.noel .footer-col .footer-book-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   background: var(--noel-berry);
   color: var(--noel-cream);
   box-shadow: 0 6px 18px rgba(125, 33, 68, 0.22);
+}
+
+.noel .footer-col .footer-book-btn:hover {
+  color: var(--noel-cream);
 }
 
 .footer-book-btn:hover {
@@ -433,8 +438,7 @@ body.noel #mlb-consent-banner {
   }
 
   .promo-icon {
-    width: 18px;
-    height: 18px;
+    display: none;
   }
 
   .holiday-cta {
